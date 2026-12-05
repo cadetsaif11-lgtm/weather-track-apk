@@ -1,5 +1,11 @@
 package com.example.ui.screens
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,11 +26,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.SettingsBrightness
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Thermostat
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.ButtonDefaults
@@ -37,6 +46,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -44,6 +54,9 @@ import com.example.model.ThemeMode
 import com.example.ui.theme.LiquidGlassCard
 import com.example.ui.theme.LiquidGlassPill
 import com.example.ui.theme.LocalIsDarkTheme
+
+private const val APK_DOWNLOAD_URL =
+    "https://github.com/cadetsaif11-lgtm/weather-track-apk/releases/latest/download/WeatherTrack.apk"
 
 @Composable
 fun ProfileCreditsScreen(
@@ -56,6 +69,7 @@ fun ProfileCreditsScreen(
     onSignOut: () -> Unit,
     bottomContentPadding: PaddingValues = PaddingValues(bottom = 110.dp)
 ) {
+    val context = LocalContext.current
     val isDark = LocalIsDarkTheme.current
     val primaryInk = if (isDark) Color.White else Color(0xFF0F172A)
     val secondaryInk = if (isDark) Color.White.copy(alpha = 0.78f) else Color(0xFF334155)
@@ -321,6 +335,81 @@ fun ProfileCreditsScreen(
                                 text = "Weather & Geocoding Data: Open-Meteo • Version 1.0",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = secondaryInk
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Share & Download App APK Card
+            item {
+                LiquidGlassCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("download_share_apk_card"),
+                    shape = RoundedCornerShape(26.dp),
+                    contentPadding = 22.dp
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(
+                            text = "DOWNLOAD & SHARE APK",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = secondaryInk
+                        )
+
+                        Text(
+                            text = APK_DOWNLOAD_URL,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            ThemeChoicePill(
+                                label = "Download",
+                                icon = Icons.Rounded.Download,
+                                selected = true,
+                                primaryInk = primaryInk,
+                                onClick = {
+                                    val viewIntent = Intent(Intent.ACTION_VIEW, Uri.parse(APK_DOWNLOAD_URL))
+                                    context.startActivity(viewIntent)
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("download_apk_button")
+                            )
+                            ThemeChoicePill(
+                                label = "Copy",
+                                icon = Icons.Rounded.ContentCopy,
+                                selected = false,
+                                primaryInk = primaryInk,
+                                onClick = {
+                                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                    clipboard.setPrimaryClip(ClipData.newPlainText("WeatherTrack APK Link", APK_DOWNLOAD_URL))
+                                    Toast.makeText(context, "Download link copied", Toast.LENGTH_SHORT).show()
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("copy_apk_link_button")
+                            )
+                            ThemeChoicePill(
+                                label = "Share",
+                                icon = Icons.Rounded.Share,
+                                selected = false,
+                                primaryInk = primaryInk,
+                                onClick = {
+                                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                        type = "text/plain"
+                                        putExtra(Intent.EXTRA_SUBJECT, "Download WeatherTrack Android App")
+                                        putExtra(Intent.EXTRA_TEXT, "Download WeatherTrack APK:\n$APK_DOWNLOAD_URL")
+                                    }
+                                    context.startActivity(Intent.createChooser(shareIntent, "Share WeatherTrack APK Link"))
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("share_apk_link_button")
                             )
                         }
                     }
