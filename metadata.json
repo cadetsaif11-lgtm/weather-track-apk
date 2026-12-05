@@ -1,0 +1,6 @@
+{
+  "name": "WeatherTrack",
+  "description": "Minimalist liquid glass weather app with local weather, 7-day forecast, global cities, and animated weather states.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
