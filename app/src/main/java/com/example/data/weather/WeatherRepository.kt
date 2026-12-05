@@ -14,7 +14,6 @@ import com.example.model.WeatherBundle
 import com.example.model.WeatherCondition
 import com.example.model.WorldCity
 import com.squareup.moshi.Moshi
-import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -28,40 +27,48 @@ import java.util.concurrent.TimeUnit
 
 class WeatherRepository(private val context: Context) {
 
-    private val moshi: Moshi = Moshi.Builder()
-        .addLast(KotlinJsonAdapterFactory())
-        .build()
+    private val moshi: Moshi by lazy {
+        Moshi.Builder().build()
+    }
 
-    private val okHttp: OkHttpClient = OkHttpClient.Builder()
-        .connectTimeout(12, TimeUnit.SECONDS)
-        .readTimeout(15, TimeUnit.SECONDS)
-        .addInterceptor(
-            HttpLoggingInterceptor().apply {
-                level = HttpLoggingInterceptor.Level.BASIC
-            }
-        )
-        .build()
+    private val okHttp: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .connectTimeout(12, TimeUnit.SECONDS)
+            .readTimeout(15, TimeUnit.SECONDS)
+            .addInterceptor(
+                HttpLoggingInterceptor().apply {
+                    level = HttpLoggingInterceptor.Level.BASIC
+                }
+            )
+            .build()
+    }
 
-    private val weatherApi: WeatherApiService = Retrofit.Builder()
-        .baseUrl("https://api.open-meteo.com/")
-        .client(okHttp)
-        .addConverterFactory(MoshiConverterFactory.create(moshi))
-        .build()
-        .create(WeatherApiService::class.java)
+    private val weatherApi: WeatherApiService by lazy {
+        Retrofit.Builder()
+            .baseUrl("https://api.open-meteo.com/")
+            .client(okHttp)
+            .addConverterFactory(MoshiConverterFactory.create(moshi))
+            .build()
+            .create(WeatherApiService::class.java)
+    }
 
-    private val geocodingApi: GeocodingApiService = Retrofit.Builder()
-        .baseUrl("https://geocoding-api.open-meteo.com/")
-        .client(okHttp)
-        .addConverterFactory(MoshiConverterFactory.create(moshi))
-        .build()
-        .create(GeocodingApiService::class.java)
+    private val geocodingApi: GeocodingApiService by lazy {
+        Retrofit.Builder()
+            .baseUrl("https://geocoding-api.open-meteo.com/")
+            .client(okHttp)
+            .addConverterFactory(MoshiConverterFactory.create(moshi))
+            .build()
+            .create(GeocodingApiService::class.java)
+    }
 
-    private val reverseGeocodeApi: ReverseGeocodeApiService = Retrofit.Builder()
-        .baseUrl("https://api.bigdatacloud.net/")
-        .client(okHttp)
-        .addConverterFactory(MoshiConverterFactory.create(moshi))
-        .build()
-        .create(ReverseGeocodeApiService::class.java)
+    private val reverseGeocodeApi: ReverseGeocodeApiService by lazy {
+        Retrofit.Builder()
+            .baseUrl("https://api.bigdatacloud.net/")
+            .client(okHttp)
+            .addConverterFactory(MoshiConverterFactory.create(moshi))
+            .build()
+            .create(ReverseGeocodeApiService::class.java)
+    }
 
     suspend fun fetchWeatherForCity(
         city: WorldCity,

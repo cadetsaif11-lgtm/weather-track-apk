@@ -20,7 +20,9 @@ sealed interface CoordinatesResult {
 
 class LocationTracker(private val context: Context) {
 
-    private val fusedClient = LocationServices.getFusedLocationProviderClient(context.applicationContext)
+    private val fusedClient by lazy {
+        LocationServices.getFusedLocationProviderClient(context.applicationContext)
+    }
 
     fun hasLocationPermission(): Boolean {
         val coarse = ContextCompat.checkSelfPermission(

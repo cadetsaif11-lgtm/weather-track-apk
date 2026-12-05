@@ -138,14 +138,21 @@ fun InteractiveWeatherBackdrop(
     var frameTick by remember { mutableLongStateOf(0L) }
 
     LaunchedEffect(condition, isDay) {
+        // Yield briefly so the initial window SurfaceSyncGroup transaction commits cleanly
+        kotlinx.coroutines.delay(250L)
         var lastTime = 0L
+        var lastDrawTime = 0L
         while (true) {
             withFrameNanos { timeNanos ->
-                val dt = if (lastTime == 0L) 0.016f else ((timeNanos - lastTime) / 1_000_000_000f).coerceAtMost(0.05f)
+                if (lastDrawTime != 0L && (timeNanos - lastDrawTime) < 32_000_000L) {
+                    return@withFrameNanos
+                }
+                lastDrawTime = timeNanos
+                val dt = if (lastTime == 0L) 0.032f else ((timeNanos - lastTime) / 1_000_000_000f).coerceAtMost(0.05f)
                 lastTime = timeNanos
 
                 // Gently decay interactive wind offset back toward calm
-                windOffset *= 0.96f
+                windOffset *= 0.94f
                 lightningFlashAlpha = (lightningFlashAlpha - dt * 2.4f).coerceAtLeast(0f)
 
                 if (condition == WeatherCondition.THUNDERSTORM && Random.nextFloat() < dt * 0.16f) {
@@ -166,14 +173,14 @@ fun InteractiveWeatherBackdrop(
                         }
                         WeatherCondition.SNOW -> {
                             p.y += dt * (0.09f + p.speed * 0.14f)
-                            p.x += dt * (sin(p.phase + frameTick * 0.04f) * 0.04f + windOffset * 0.22f)
+                            p.x += dt * (sin(p.phase + frameTick * 0.06f) * 0.04f + windOffset * 0.22f)
                         }
                         WeatherCondition.CLOUDY, WeatherCondition.PARTLY_CLOUDY, WeatherCondition.FOG -> {
                             p.x += dt * (0.018f + p.speed * 0.025f + windOffset * 0.12f)
                         }
                         WeatherCondition.CLEAR_SKY -> {
                             p.y -= dt * (0.015f + p.speed * 0.02f)
-                            p.x += dt * (cos(p.phase + frameTick * 0.02f) * 0.012f + windOffset * 0.10f)
+                            p.x += dt * (cos(p.phase + frameTick * 0.03f) * 0.012f + windOffset * 0.10f)
                         }
                     }
                     if (p.y > 1.05f) p.y = -0.05f
@@ -223,17 +230,17 @@ fun InteractiveWeatherBackdrop(
         Modifier
     }
 
+    val skyBrush = remember(topColor, midColor, bottomColor) {
+        Brush.verticalGradient(colors = listOf(topColor, midColor, bottomColor))
+    }
+
     Box(modifier = modifier.fillMaxSize().then(gestureModifier)) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             // Read frameTick so Compose redraws Canvas each animation frame
             val tick = frameTick
 
             // Atmospheric sky base gradient
-            drawRect(
-                brush = Brush.verticalGradient(
-                    colors = listOf(topColor, midColor, bottomColor)
-                )
-            )
+            drawRect(brush = skyBrush)
 
             // Celestial / atmospheric glow orb
             when {

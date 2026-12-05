@@ -189,11 +189,12 @@ private fun WeatherTrackAuthenticatedShell(
         viewModel.onLocationPermissionResult(granted)
     }
 
-    // Request coarse location once on entry if not yet granted
+    // Request coarse location once on entry if not yet granted, after first frame settles
     var askedOnce by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(needsLocationPermission) {
         if (needsLocationPermission && !askedOnce) {
             askedOnce = true
+            kotlinx.coroutines.delay(500L)
             locationPermissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
         }
     }

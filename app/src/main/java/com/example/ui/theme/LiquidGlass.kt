@@ -19,7 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -109,19 +109,19 @@ fun LiquidGlassCard(
         .clip(shape)
         .background(brush = fillBrush, shape = shape)
         .border(width = 1.dp, brush = borderBrush, shape = shape)
-        .drawWithContent {
-            drawContent()
-            // Subtle top liquid specular gleam
-            drawRect(
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        Color.White.copy(alpha = if (isDark) 0.08f else 0.24f),
-                        Color.Transparent
-                    ),
-                    startY = 0f,
-                    endY = size.height * 0.35f
-                )
+        .drawWithCache {
+            val gleamBrush = Brush.verticalGradient(
+                colors = listOf(
+                    Color.White.copy(alpha = if (isDark) 0.08f else 0.24f),
+                    Color.Transparent
+                ),
+                startY = 0f,
+                endY = size.height * 0.35f
             )
+            onDrawWithContent {
+                drawContent()
+                drawRect(brush = gleamBrush)
+            }
         }
 
     val clickableModifier = if (onClick != null) {
