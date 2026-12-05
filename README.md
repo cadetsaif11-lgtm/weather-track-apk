@@ -4,8 +4,11 @@ A minimalist **Liquid Glass** Android weather application built with Kotlin and 
 
 ## Download APK
 
-- **Direct Public APK Download (Latest):** [Download WeatherTrack.apk](https://github.com/cadetsaif11-lgtm/weather-track-apk/releases/latest/download/WeatherTrack.apk)
-- **All Releases:** [View GitHub Releases](https://github.com/cadetsaif11-lgtm/weather-track-apk/releases/latest)
+- **Direct Public APK Download (Latest):**
+  https://github.com/cadetsaif11-lgtm/weather-track-apk/releases/latest/download/WeatherTrack.apk
+
+- **All Releases:**
+  https://github.com/cadetsaif11-lgtm/weather-track-apk/releases/latest
 
 > **Installation Note:** On your Android device, tap the downloaded `WeatherTrack.apk` file and allow **"Install unknown apps"** when prompted.
 > **Note for First Push:** After pushing this repository to GitHub (as a **Public** repo), GitHub Actions automatically builds and publishes `WeatherTrack.apk` within ~2 minutes so the download link above resolves without a 404.
